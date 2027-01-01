@@ -1,0 +1,4 @@
+*.pem
+test_root.py
+chat_history.txt
+__pycache__/

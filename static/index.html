@@ -1,0 +1,79 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Liar's Dice - Browser Client</title>
+    <style>
+      body { font-family: Arial, sans-serif; margin: 20px; }
+      #container { display: flex; gap: 20px; align-items: flex-start }
+      #main { flex: 1; min-width: 320px }
+      #rules { width: 280px; border-left: 1px solid #ddd; padding-left: 12px; color: #222 }
+      #dice { margin-top: 10px; }
+      #messages { border: 1px solid #ccc; padding: 10px; height: 200px; overflow:auto }
+      .player { margin: 5px 0 }
+      .player.current { background: #def; font-weight: 700; padding: 4px }
+      #rules h4 { margin-top: 0 }
+      #rules p { font-size: 13px; line-height: 1.3 }
+    </style>
+  </head>
+  <body>
+    <h1>Liar's Dice (HTTPS)</h1>
+    <div id="container">
+      <div id="main">
+        <label>Name: <input id="name" value="Player"></label>
+        <label style="margin-left:8px">Password: <input id="password" type="password" value=""></label>
+        <button id="joinBtn">Join</button>
+        <button id="spectateBtn">Spectate</button>
+        <label style="margin-left:12px">Turn length (min): <input id="timerMinutes" type="number" min="0" value="5" style="width:60px"></label>
+        <button id="startBtn">Start Game</button>
+        <button id="addBotBtn">Add Bot</button>
+      </div>
+    </div>
+    <div id="errorBox" style="display:none;color:#900;margin-top:8px;min-height:18px"></div>
+
+    <h3>Players</h3>
+    <div id="players"></div>
+
+    <h3>Your Dice</h3>
+    <div id="dice"></div>
+
+    <h3>Make a Bid</h3>
+    <div>
+      <input id="bidQty" type="number" min="1" value="1"> x
+      <input id="bidFace" type="number" min="1" max="6" value="1">
+      <button id="bidBtn" disabled>Bid</button>
+      <button id="challengeBtn" disabled>Challenge</button>
+    </div>
+
+    <h3>Messages</h3>
+    <div id="messages"></div>
+
+    <h3>Turn</h3>
+    <div id="turnIndicator">Not connected</div>
+    <div>Timer: <span id="timerDisplay">--:--</span></div>
+
+    <h3>Chat</h3>
+    <div id="chatWindow" style="border:1px solid #ccc;padding:8px;height:180px;overflow:auto"></div>
+    <div style="margin-top:8px">
+      <input id="chatText" type="text" placeholder="Type a chat message..." style="width:60%">
+      <button id="chatSend">Send</button>
+      <button id="chatClear">Clear</button>
+    </div>
+
+      </div>
+      <aside id="rules">
+        <h4>Game Rules (brief)</h4>
+        <p>Each player rolls five dice (face 1–6). Players take turns making a bid of the form "quantity x face" estimating how many dice of that face (1s are wild) exist among all players' dice.</p>
+        <p>Each subsequent bid must increase quantity or, if same quantity, increase face value. Instead of bidding, a player may challenge the previous bid.</p>
+        <p>On a challenge the actual count is revealed. If the bid was true, the challenger loses one die; otherwise the bidder loses one die.</p>
+        <p>Players are eliminated when they have no dice left. Last remaining player wins.</p>
+        <p style="margin-top:8px;font-weight:700">UI notes:</p>
+        <p>- Spectators see messages and players' dice counts but not individual hands.
+        - Joined players see their own dice and can bid/challenge on their turn.</p>
+      </aside>
+
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+    <script src="/static/client.js"></script>
+  </body>
+</html>
