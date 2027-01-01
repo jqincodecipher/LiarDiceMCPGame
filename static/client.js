@@ -84,6 +84,7 @@ q('joinBtn').onclick = async ()=>{
 q('spectateBtn').onclick = async ()=>{
   // enter local spectator mode (no server join required)
   ownName = null
+  q('name').value = ownName
   isSpectator = true
   addMsg('Now spectating')
   if(!pollIntervalId) startPolling()
@@ -93,6 +94,8 @@ q('startBtn').onclick = async ()=>{
   // If a game is already running on server, switch to spectate mode locally
   if(serverStarted){
     ownName = null
+    q('name').value = ownName
+    isSpectator = true
     addMsg('Now spectating the game')
     if(!pollIntervalId) startPolling()
     return
