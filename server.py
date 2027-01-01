@@ -1,4 +1,11 @@
-from flask import Flask, send_from_directory, request, jsonify
+from flask import (
+    Flask,
+    Response,
+    jsonify,
+    request,
+    send_from_directory,
+    stream_with_context,
+)
 from ai import generate_ai_response
 import threading
 import time
@@ -10,8 +17,23 @@ from bot import BotThread
 import hashlib
 import json
 from datetime import datetime
+import requests
 
 app = Flask(__name__, static_folder='static')
+MCP_PROXY_URL = os.environ.get(
+    'LIARDICE_MCP_PROXY_URL',
+    f"http://127.0.0.1:{os.environ.get('LIARDICE_MCP_PORT', '31527')}/mcp",
+)
+HOP_BY_HOP_HEADERS = {
+    'connection',
+    'keep-alive',
+    'proxy-authenticate',
+    'proxy-authorization',
+    'te',
+    'trailers',
+    'transfer-encoding',
+    'upgrade',
+}
 
 # use a plain Flask HTTP API and polling from clients (no websockets)
 
@@ -203,6 +225,50 @@ def _handle_timeout():
     game.add_message(f"Turn: {cur.name}", {'type': 'turn', 'current': cur.name})
     # note: clients will poll /status to learn their dice and the current bid
     start_turn_timer()
+
+
+@app.route('/mcp', methods=['GET', 'POST', 'DELETE', 'OPTIONS'])
+def proxy_mcp():
+    headers = {
+        name: value
+        for name, value in request.headers.items()
+        if name.lower() not in HOP_BY_HOP_HEADERS
+        and name.lower() not in {'host', 'content-length', 'accept-encoding'}
+    }
+    headers['Accept-Encoding'] = 'identity'
+
+    try:
+        upstream = requests.request(
+            request.method,
+            MCP_PROXY_URL,
+            params=request.args.items(multi=True),
+            data=request.get_data(),
+            headers=headers,
+            timeout=(5, None),
+            stream=True,
+        )
+    except requests.RequestException as exc:
+        app.logger.exception('Could not forward request to the MCP server')
+        return jsonify({'error': 'MCP server unavailable', 'detail': str(exc)}), 502
+
+    response_headers = {
+        name: value
+        for name, value in upstream.headers.items()
+        if name.lower() not in HOP_BY_HOP_HEADERS
+        and name.lower() not in {'content-length', 'content-encoding'}
+    }
+
+    def generate_response():
+        try:
+            yield from upstream.iter_content(chunk_size=8192)
+        finally:
+            upstream.close()
+
+    return Response(
+        stream_with_context(generate_response()),
+        status=upstream.status_code,
+        headers=response_headers,
+    )
 
 
 @app.route('/')

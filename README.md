@@ -23,8 +23,8 @@ by default). The MCP server listens on port 31527 inside the container.
 Deploy this repository as a Blueprint using `render.yaml`, or create a Docker
 Web Service with this directory as its root. Render supplies `PORT`; the game
 server and MCP server use it to communicate internally. Render exposes the
-game web app publicly; although the image exposes port 31527 for MCP, Render's
-single-service public URL does not expose that second port.
+game web app publicly. The MCP endpoint is available through the same public
+service at `/mcp`; the separate MCP port does not need its own public mapping.
 
 Setup
 
@@ -56,8 +56,9 @@ Notes
 
 `python app.py` starts both servers. The FastMCP HTTP server listens on
 
-`http://127.0.0.1:31527/mcp` and forwards its tools to the Flask API on port
-31524. It uses `cert.pem` to verify the default local HTTPS
+`http://127.0.0.1:31527/mcp` inside the container (or through the Flask
+`/mcp` proxy) and forwards its tools to the Flask API on port 31524. It uses
+`cert.pem` to verify the default local HTTPS
 API. Set `LIARDICE_API_URL` to change the API URL or
 `LIARDICE_API_CA_BUNDLE` to set a different CA bundle; set the latter to
 `false` only when connecting to a development server with an untrusted
