@@ -1,3 +1,4 @@
 flask
 requests
 fastmcp
+prompt-toolkit

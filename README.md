@@ -15,8 +15,16 @@ This adds a minimal HTTPS server (Flask + Socket.IO) and a browser client so you
 
 This project uses Flask and FastMCP, so the Space uses the Docker SDK. The
 `Dockerfile` runs `app.py`, which starts both `server.py` and `server-mcp.py`.
-The game web app is exposed on port 7860. The MCP server listens on port 31524
-inside the container.
+The game web app listens on the port supplied by the hosting platform (7860 by
+default). The MCP server listens on port 31524 inside the container.
+
+## Render
+
+Deploy this repository as a Blueprint using `render.yaml`, or create a Docker
+Web Service with this directory as its root. Render supplies `PORT`; the game
+server and MCP server use it to communicate internally. Render exposes the
+game web app publicly. The MCP endpoint remains bound to localhost inside the
+container and is not publicly exposed by this single-service setup.
 
 Setup
 

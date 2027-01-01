@@ -1,6 +1,8 @@
+import os
 import threading
 import time
 from unittest import result
+from pathlib import Path
 
 from prompt_toolkit import prompt
 from LiarDice import Player
@@ -8,7 +10,20 @@ from ai import generate_ai_response
 import requests
 
 
-def bot_bid(name, quantity, face, server_url='https://127.0.0.1:5000'):
+ROOT = Path(__file__).resolve().parent
+HTTPS_SETTING = os.environ.get('LIARDICE_USE_HTTPS')
+USE_HTTPS = (
+    HTTPS_SETTING.lower() in {'1', 'true', 'yes'}
+    if HTTPS_SETTING is not None
+    else (ROOT / 'cert.pem').exists() and (ROOT / 'key.pem').exists()
+)
+DEFAULT_SERVER_URL = '{}://127.0.0.1:{}'.format(
+    'https' if USE_HTTPS else 'http',
+    os.environ.get('PORT', '31527'),
+)
+
+
+def bot_bid(name, quantity, face, server_url=DEFAULT_SERVER_URL):
     """Send a bid for a bot to the game server.
 
     Args:
@@ -32,7 +47,7 @@ def bot_bid(name, quantity, face, server_url='https://127.0.0.1:5000'):
         return {'error': 'Invalid JSON response', 'status_code': resp.status_code, 'text': resp.text}
 
 
-def bot_status(name=None, server_url='https://127.0.0.1:5000'):
+def bot_status(name=None, server_url=DEFAULT_SERVER_URL):
     """Query the game server status endpoint.
 
     Args:
@@ -58,7 +73,7 @@ def bot_status(name=None, server_url='https://127.0.0.1:5000'):
         return {'error': 'Invalid JSON response', 'status_code': resp.status_code, 'text': resp.text}
 
 
-def bot_challenge(name, server_url='https://127.0.0.1:5000'):
+def bot_challenge(name, server_url=DEFAULT_SERVER_URL):
     """Send a challenge action for `name` to the server.
 
     Args:
@@ -80,7 +95,7 @@ def bot_challenge(name, server_url='https://127.0.0.1:5000'):
         return {'error': 'Invalid JSON response', 'status_code': resp.status_code, 'text': resp.text}
 
 
-def bot_sendchat(name, text, server_url='https://127.0.0.1:5000'):
+def bot_sendchat(name, text, server_url=DEFAULT_SERVER_URL):
     """Send a chat message to the server's /chat/send endpoint.
 
     Args:
@@ -103,7 +118,7 @@ def bot_sendchat(name, text, server_url='https://127.0.0.1:5000'):
         return {'error': 'Invalid JSON response', 'status_code': resp.status_code, 'text': resp.text}
 
 
-def bot_listenchat(server_url='https://127.0.0.1:5000'):
+def bot_listenchat(server_url=DEFAULT_SERVER_URL):
     """Retrieve all chat messages from the server's /chat/all endpoint.
 
     Args:
