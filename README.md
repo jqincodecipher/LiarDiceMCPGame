@@ -15,16 +15,16 @@ This adds a minimal HTTPS server (Flask + Socket.IO) and a browser client so you
 
 This project uses Flask and FastMCP, so the Space uses the Docker SDK. The
 `Dockerfile` runs `app.py`, which starts both `server.py` and `server-mcp.py`.
-The game web app listens on the port supplied by the hosting platform (7860 by
-default). The MCP server listens on port 31524 inside the container.
+The game web app listens on the port supplied by the hosting platform (31524
+by default). The MCP server listens on port 31527 inside the container.
 
 ## Render
 
 Deploy this repository as a Blueprint using `render.yaml`, or create a Docker
 Web Service with this directory as its root. Render supplies `PORT`; the game
 server and MCP server use it to communicate internally. Render exposes the
-game web app publicly. The MCP endpoint remains bound to localhost inside the
-container and is not publicly exposed by this single-service setup.
+game web app publicly; although the image exposes port 31527 for MCP, Render's
+single-service public URL does not expose that second port.
 
 Setup
 
@@ -46,7 +46,7 @@ python -m pip install -r requirements.txt
 python app.py
 ```
 
-4. Open Chrome at: https://localhost:31527 — accept the self-signed certificate.
+4. Open Chrome at: https://localhost:31524 — accept the self-signed certificate.
 
 Notes
 - The server uses `LiarDice.Player` class from the existing `LiarDice.py`. The server manages a single game room.
@@ -56,8 +56,8 @@ Notes
 
 `python app.py` starts both servers. The FastMCP HTTP server listens on
 
-`http://127.0.0.1:31524/mcp` and forwards its tools to the Flask API on port
-31527. It uses `cert.pem` to verify the default local HTTPS
+`http://127.0.0.1:31527/mcp` and forwards its tools to the Flask API on port
+31524. It uses `cert.pem` to verify the default local HTTPS
 API. Set `LIARDICE_API_URL` to change the API URL or
 `LIARDICE_API_CA_BUNDLE` to set a different CA bundle; set the latter to
 `false` only when connecting to a development server with an untrusted

@@ -495,7 +495,7 @@ if __name__ == '__main__':
 
     app.run(
         host=os.environ.get('HOST', '0.0.0.0'),
-        port=int(os.environ.get('PORT', '31527')),
+        port=int(os.environ.get('PORT', '31524')),
         ssl_context=ssl_context,
         threaded=True,
     )

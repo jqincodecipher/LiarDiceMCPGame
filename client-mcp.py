@@ -7,7 +7,7 @@ from typing import Any
 from fastmcp import Client
 
 
-DEFAULT_MCP_URL = "http://127.0.0.1:31524/mcp"
+DEFAULT_MCP_URL = "http://127.0.0.1:31527/mcp"
 
 
 class LiarDiceMCPClient:

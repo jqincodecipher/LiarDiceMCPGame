@@ -19,7 +19,7 @@ USE_HTTPS = (
 )
 DEFAULT_SERVER_URL = '{}://127.0.0.1:{}'.format(
     'https' if USE_HTTPS else 'http',
-    os.environ.get('PORT', '31527'),
+    os.environ.get('PORT', '31524'),
 )
 
 

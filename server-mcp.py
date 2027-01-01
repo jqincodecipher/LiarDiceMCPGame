@@ -9,7 +9,7 @@ from fastmcp import FastMCP
 ROOT = Path(__file__).resolve().parent
 CERT_FILE = ROOT / "cert.pem"
 KEY_FILE = ROOT / "key.pem"
-API_PORT = os.environ.get("PORT", "31527")
+API_PORT = os.environ.get("PORT", "31524")
 HTTPS_SETTING = os.environ.get("LIARDICE_USE_HTTPS")
 USE_HTTPS = (
     HTTPS_SETTING.lower() in {"1", "true", "yes"}
@@ -121,6 +121,6 @@ def chat_clear() -> dict[str, Any]:
 if __name__ == "__main__":
     mcp.run(
         transport="http",
-        host="127.0.0.1",
-        port=int(os.environ.get("LIARDICE_MCP_PORT", "31524")),
+        host=os.environ.get("LIARDICE_MCP_HOST", "127.0.0.1"),
+        port=int(os.environ.get("LIARDICE_MCP_PORT", "31527")),
     )
