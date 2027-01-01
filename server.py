@@ -382,6 +382,10 @@ def http_status():
         }
     return jsonify(payload)
 
+'''
+Not exposing the AI endpoint for now,
+since it is not needed for the MCP game.
+And it cannot access the local Ollama model anyways.
 
 @app.route('/ai/intro', methods=['GET'])
 def http_ai_intro():
@@ -425,7 +429,7 @@ def http_spawn_bot():
         bot_thread = BotThread(game)
         bot_thread.start()
     return jsonify({'ok': True, 'message': 'Bot spawned.'})
-
+'''
 
 @app.route('/chat/send', methods=['POST'])
 def http_chat_send():
